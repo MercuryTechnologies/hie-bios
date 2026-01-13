@@ -92,6 +92,9 @@ import GHC.Driver.Errors.Types (DriverMessage)
 import GHC.Driver.CmdLine as CmdLine
 #endif
 
+import Data.Maybe (fromMaybe)
+import qualified System.OsString as OsString (unsafeEncodeUtf, decodeUtf)
+
 ghcVersion :: String
 ghcVersion = VERSION_ghc
 
@@ -138,7 +141,7 @@ set_hsc_dflags dflags hsc_env = hsc_env { G.hsc_dflags = dflags }
 
 overPkgDbRef :: (FilePath -> FilePath) -> G.PackageDBFlag -> G.PackageDBFlag
 overPkgDbRef f (G.PackageDB pkgConfRef) = G.PackageDB $ case pkgConfRef of
-    G.PkgDbPath fp -> G.PkgDbPath (f fp)
+    G.PkgDbPath fp -> G.PkgDbPath (OsString.unsafeEncodeUtf . f . fromMaybe "" . OsString.decodeUtf $ fp)
     conf -> conf
 overPkgDbRef _f db = db
 
